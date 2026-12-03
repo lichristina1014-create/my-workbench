@@ -779,20 +779,22 @@ body.dt-dragging .dtodo{cursor:grabbing}
   font-family:inherit;font-size:12.5px;color:var(--ink2);outline:none;background:#fff}
 .rv-pick:focus{border-color:#CFE0EC;box-shadow:0 0 0 3px rgba(92,147,199,.12)}
 @media (max-width:1023px){.rv-pick{font-size:16px}}
-/* 小结展示板：写过的小结按日期排成卡片，点哪张看哪张 */
-.rv-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-.rv-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;
-  background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;
-  font-family:inherit;min-height:88px;transition:border-color .14s,box-shadow .14s}
+/* 小结展示板：大卡片能看清内容；点哪张展开编辑区，再点收起 */
+.rv-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:14px}
+.rv-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;cursor:pointer;
+  font-family:inherit;min-height:120px;transition:border-color .14s,box-shadow .14s}
 .rv-card:hover{border-color:#D5E5F0;box-shadow:var(--shadow)}
 .rv-card.on{border-color:#C9DFF0;background:#F4F9FC;box-shadow:0 0 0 2px rgba(92,147,199,.16)}
-.rv-card .rv-day{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:baseline;gap:5px}
-.rv-card .rv-day em{font-style:normal;font-size:11px;font-weight:400;color:var(--ink3)}
-.rv-card .rv-preview{font-size:12px;line-height:1.5;color:var(--ink2);word-break:break-all;
-  white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rv-card .rv-words{font-size:10.5px;color:var(--ink3);margin-top:auto}
+.rv-card .rv-day{font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:baseline;gap:5px}
+.rv-card .rv-day em{font-style:normal;font-size:11.5px;font-weight:400;color:var(--ink3)}
+.rv-card .rv-preview{font-size:13px;line-height:1.65;color:var(--ink2);word-break:break-all;
+  white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.rv-card .rv-write{font-style:normal;font-weight:400;color:var(--ink3)}
+.rv-card .rv-words{font-size:11px;color:var(--ink3);margin-top:auto}
 .rv-empty{grid-column:1/-1;border:1px dashed #E4ECF1;border-radius:12px;background:#FCFEFE;
   color:var(--ink3);font-size:12.5px;padding:14px;text-align:center}
+.rv-box.hidden{display:none}
 #rvText{width:100%;min-height:220px;resize:vertical;border:1px solid var(--line);border-radius:10px;
   padding:12px;font-family:inherit;font-size:15px;line-height:1.7;color:var(--ink);outline:none;background:#FDFEFE}
 #rvText:focus{border-color:#CFE0EC;box-shadow:0 0 0 3px rgba(92,147,199,.12)}
@@ -1293,11 +1295,11 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
       <div><b id="dsMin">0</b><span>专注分钟</span></div>
     </div>
     <div class="rv-shelf" id="rvShelf"></div>
-    <div class="rv-box">
+    <div class="rv-box hidden" id="rvBox">
       <div class="rv-head">
         <b id="rvDate">今天</b>
         <input type="date" id="rvPick" class="rv-pick" aria-label="选日期看那天的小结">
-        <button type="button" id="rvBack" class="rv-nav hidden">回到今天</button>
+        <button type="button" id="rvBack" class="rv-nav">收起</button>
         <span class="rv-sub" id="rvSaved"></span>
       </div>
       <textarea id="rvText" placeholder="今晚给自己写几句：今天做成了什么、什么没做成、明天想先干哪件……" rows="8"></textarea>
@@ -3962,6 +3964,7 @@ function renderTimerBar(){
 var K_REVIEW = 'wb_lifehub_review';
 var K_BIGDAY = 'wb_lifehub_bigday';
 var RVDAY = null;   /* 小结里当前在看的日期 */
+var RVOPEN = false; /* 编辑区是否展开：默认只显示卡片，点了卡才展开输入框 */
 function reviewMap(){
   var m = readLSJSON(K_REVIEW, {});
   return (m && typeof m === 'object') ? m : {};
@@ -3974,26 +3977,32 @@ function renderReview(){
   var m = reviewMap();
   var isToday = RVDAY === today;
 
-  /* 展示板：写过小结的日期倒序排成卡片，点哪张看哪张；摘要两行截断 */
+  /* 展示板：大卡片，能看清内容；点哪张展开编辑区。今天没写过也留一张「写今天的」 */
   var days = Object.keys(m).filter(function(k){ return (m[k] || '').trim() !== ''; }).sort().reverse();
+  if(days.indexOf(today) === -1) days.unshift(today);
   var shelf = el('rvShelf');
   if(shelf){
     shelf.innerHTML = days.length ? days.map(function(d){
+      var isT = d === today;
+      var content = (m[d] || '').trim();
       var wd = '周' + '日一二三四五六'[new Date(d + 'T00:00:00').getDay()];
-      var preview = (m[d] || '').replace(/\n{2,}/g, '\n').trim();
-      var words = (m[d] || '').replace(/\s/g, '').length;
-      return '<button type="button" class="rv-card' + (d === RVDAY ? ' on' : '') + '" data-day="' + d + '">'
-        + '<span class="rv-day">' + d.slice(5) + ' <em>' + wd + '</em></span>'
-        + '<span class="rv-preview">' + esc(preview) + '</span>'
-        + '<span class="rv-words">' + words + ' 字</span>'
+      var preview = content ? esc(content.replace(/\n{2,}/g, '\n')) : '<em class="rv-write">点我写今天的…</em>';
+      var words = content ? ((content.replace(/\s/g, '').length) + ' 字') : '';
+      return '<button type="button" class="rv-card' + (d === RVDAY && RVOPEN ? ' on' : '') + '" data-day="' + d + '">'
+        + '<span class="rv-day">' + (isT ? '今天 · ' : '') + d.slice(5) + ' <em>' + wd + '</em></span>'
+        + '<span class="rv-preview">' + preview + '</span>'
+        + (words ? '<span class="rv-words">' + words + '</span>' : '')
         + '</button>';
-    }).join('') : '<div class="rv-empty">还没写过小结。今晚从这里开始第一句。</div>';
+    }).join('') : '';
   }
 
+  /* 编辑区：只有点了卡片才显示；默认纯浏览 */
+  var wasOpen = !el('rvBox').classList.contains('hidden');
+  el('rvBox').classList.toggle('hidden', !RVOPEN);
   el('rvDate').textContent = isToday ? ('今天 · ' + RVDAY) : RVDAY;
-  var back = el('rvBack'); if(back) back.classList.toggle('hidden', isToday);
   var pick = el('rvPick'); if(pick && pick.value !== RVDAY) pick.value = RVDAY;
-  if(t.getAttribute('data-day') !== RVDAY){
+  /* 刚从收起变展开、或换了一天：同步内容；展开着没换天不动（别覆盖正在打的字） */
+  if((!wasOpen && RVOPEN) || t.getAttribute('data-day') !== RVDAY){
     t.value = m[RVDAY] || '';
     t.setAttribute('data-day', RVDAY);
   }
@@ -4912,20 +4921,23 @@ function bindEvents(){
     renderReview();
   });
   el('rvBack').addEventListener('click', function(){
-    RVDAY = todayKey();
+    RVOPEN = false;
     renderReview();
   });
-  /* 日期选择器：选哪天看哪天（没写过的日子打开是空白，可以直接写） */
+  /* 日期选择器：选哪天看哪天，同时展开编辑区（没写过的日子打开是空白，可以直接写） */
   el('rvPick').addEventListener('change', function(){
-    if(this.value){ RVDAY = this.value; renderReview(); }
+    if(this.value){ RVDAY = this.value; RVOPEN = true; renderReview(); }
   });
-  /* 展示板卡片：点哪张看哪张 */
+  /* 展示板卡片：点哪张展开编辑那天；再点已展开的那张收起 */
   el('rvShelf').addEventListener('click', function(e){
     var node = e.target;
     while(node && node !== el('rvShelf')){
       if(node.getAttribute && node.getAttribute('data-day')){
-        RVDAY = node.getAttribute('data-day');
+        var d = node.getAttribute('data-day');
+        if(RVOPEN && RVDAY === d){ RVOPEN = false; }
+        else { RVOPEN = true; RVDAY = d; }
         renderReview();
+        if(RVOPEN){ try{ el('rvText').focus(); }catch(err){} }
         return;
       }
       node = node.parentNode;
