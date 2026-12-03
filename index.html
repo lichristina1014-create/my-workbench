@@ -789,7 +789,7 @@ body.dt-dragging .dtodo{cursor:grabbing}
 .rv-card .rv-day{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:baseline;gap:5px}
 .rv-card .rv-day em{font-style:normal;font-size:11px;font-weight:400;color:var(--ink3)}
 .rv-card .rv-preview{font-size:12px;line-height:1.5;color:var(--ink2);word-break:break-all;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rv-card .rv-words{font-size:10.5px;color:var(--ink3);margin-top:auto}
 .rv-empty{grid-column:1/-1;border:1px dashed #E4ECF1;border-radius:12px;background:#FCFEFE;
   color:var(--ink3);font-size:12.5px;padding:14px;text-align:center}
@@ -3982,7 +3982,7 @@ function renderReview(){
   if(shelf){
     shelf.innerHTML = days.length ? days.map(function(d){
       var wd = '周' + '日一二三四五六'[new Date(d + 'T00:00:00').getDay()];
-      var preview = (m[d] || '').replace(/\s+/g, ' ').trim();
+      var preview = (m[d] || '').replace(/\n{2,}/g, '\n').trim();
       var words = (m[d] || '').replace(/\s/g, '').length;
       return '<button type="button" class="rv-card' + (d === RVDAY ? ' on' : '') + '" data-day="' + d + '">'
         + '<span class="rv-day">' + d.slice(5) + ' <em>' + wd + '</em></span>'
