@@ -873,6 +873,11 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
   background:var(--tint);border-left:2.5px solid var(--bar);
   white-space:nowrap;text-overflow:ellipsis;
 }
+/* 周历里的「一件小事」：小圆点 + 名字 */
+.wk-dot{position:absolute;z-index:2;left:2px;right:2px;height:16px;display:flex;align-items:center;gap:4px}
+.wk-dot i{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.wk-dot span{font-size:10px;line-height:1;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .wk-blk.tiny{padding:0;font-size:0;border-left-width:3px}
 .wk-now{position:absolute;left:0;right:0;height:0;border-top:1px solid #E2796F;z-index:3;pointer-events:none}
 
@@ -3720,7 +3725,12 @@ function aggRange(fromKey, toKey){
     var c = CATS.indexOf(ss['分类']) !== -1 ? ss['分类'] : '家庭生活';
     var o = map[k] || (map[k] = { min:0, byCat:{}, items:[], dots:0 });
     var m = Number(ss['时长分钟']) || 0;
-    if(m <= 0){ o.dots++; return; }
+    if(m <= 0){
+      o.dots++;
+      var sp0 = sessionSpan(ss);
+      (o.dotItems || (o.dotItems = [])).push({ name: ss['任务内容'] || '未命名', cat: c, s: sp0.s });
+      return;
+    }
     var sp = sessionSpan(ss);
     o.min += m;
     o.byCat[c] = (o.byCat[c] || 0) + m;
@@ -3782,6 +3792,14 @@ function renderWeek(){
           + ' title="' + esc(it.name + ' · ' + minToHM(it.s) + '–' + minToHM(it.e)) + '">'
           + esc(it.name) + '</div>';
       });
+      /* 小事（时长 0）画成小圆点 + 名字，落在它记下的那一刻 */
+      (a.dotItems || []).forEach(function(it){
+        var top = it.s / 60 * WH;
+        inner += '<div class="wk-dot" style="top:' + (top - 8).toFixed(1) + 'px"'
+          + ' title="' + esc(it.name) + '">'
+          + '<i style="background:' + (CAT_COLOR[it.cat] || '#B7C6D2') + '"></i>'
+          + '<span>' + esc(it.name) + '</span></div>';
+      });
     }
     if(isT){
       var nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes();
@@ -3794,7 +3812,7 @@ function renderWeek(){
 
   var txt = '这一周共 <b>' + fmtMin(sumMin) + '</b>';
   CATS.forEach(function(c){ if(sumBy[c]) txt += ' · ' + c + ' ' + fmtMin(sumBy[c]); });
-  if(dots) txt += ' · 另有 ' + dots + ' 件小事';
+  if(dots) txt += ' · 含 ' + dots + ' 件小事（圆点）';
   el('wkSum').innerHTML = (sumMin || dots) ? txt : '这一周还没有记录。左右翻能看到任意一周。';
 }
 function weekScrollTop(){
