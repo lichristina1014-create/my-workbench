@@ -762,6 +762,48 @@ body.dt-dragging .dtodo{cursor:grabbing}
 .tl-ghost.dt-land{border-color:#86AEDB;background:rgba(230,241,251,.96);color:#3F6E9C}
 
 /* 右栏：今日小结 */
+/* ---------- 「今天要处理」顶部的添加卡（从右栏挪过来，中间更顺手） ---------- */
+.top-add{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:16px;box-shadow:var(--shadow)}
+.top-add .qa-row{margin-top:0}
+
+/* ---------- 每日小结（复盘） ---------- */
+.rv-sum{margin-bottom:14px}
+.rv-box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.rv-head{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.rv-head b{font-size:15px}
+.rv-nav{border:0;background:transparent;color:var(--ink2);font-size:12.5px;cursor:pointer;padding:2px 7px;border-radius:6px;font-family:inherit}
+.rv-nav:hover{background:#F2F7FB;color:#4E7CA8}
+.rv-nav.hidden{display:none}
+.rv-sub{margin-left:auto;color:var(--ink3);font-size:12px}
+#rvText{width:100%;min-height:220px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+  padding:12px;font-family:inherit;font-size:15px;line-height:1.7;color:var(--ink);outline:none;background:#FDFEFE}
+#rvText:focus{border-color:#CFE0EC;box-shadow:0 0 0 3px rgba(92,147,199,.12)}
+@media (max-width:1023px){#rvText{font-size:16px}}
+
+/* ---------- 今天的大事（右栏常驻） ---------- */
+#cardBig .big-dot{background:#E5AE78 !important}
+.big-clear{border:0;background:transparent;color:var(--ink2);font-size:12px;cursor:pointer;
+  padding:2px 7px;border-radius:6px;margin-left:auto;font-family:inherit}
+.big-clear:hover{background:#FBF1E3;color:#B0722F}
+.big-clear.hidden{display:none}
+.big-empty{border:1px dashed #E4ECF1;border-radius:12px;background:#FCFEFE;
+  text-align:center;padding:22px 12px;color:var(--ink3);font-size:13px;line-height:1.7}
+.big-item{border:1px solid #F2DCBC;background:var(--selfBg);border-radius:12px;padding:14px;
+  display:flex;align-items:flex-start;gap:10px}
+.big-item i{width:8px;height:8px;border-radius:50%;flex:0 0 8px;margin-top:7px}
+.big-item .big-name{font-size:15.5px;font-weight:600;line-height:1.45;color:var(--ink)}
+.big-item .big-tag{font-size:11px;color:#B0722F;margin-top:3px}
+.big-item.done{background:#F7FAF9;border-color:#DCE8E2}
+.big-item.done .big-name{color:var(--ink3);text-decoration:line-through;text-decoration-color:#CBD6DE}
+.big-item.done .big-tag{color:var(--ink3)}
+#cardBig.over{box-shadow:0 0 0 2px rgba(229,174,120,.55),0 10px 28px rgba(46,59,71,.12);border-color:#E5AE78}
+.bg-float{position:fixed;z-index:99;pointer-events:none;background:#fff;border:1px solid #E5AE78;
+  color:var(--ink);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;
+  box-shadow:0 10px 26px rgba(46,59,71,.18);max-width:280px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;transform:translate(-50%,-26px)}
+body.bg-dragging{user-select:none;-webkit-user-select:none}
+.task.bg-src{opacity:.6}
+
 .mini-sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
 .mini-sum div{background:linear-gradient(160deg,#F8FBFD,#FBFDFE);border:1px solid #EDF3F7;
   border-radius:11px;padding:9px 4px}
@@ -984,6 +1026,10 @@ body.dt-dragging .dtodo{cursor:grabbing}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-7M12 19V5M19 19v-9"/><path d="M3 21h18"/></svg>
       统计
     </button>
+    <button data-target="secReview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M6.5 17H20"/><path d="M9 7h7M9 11h5"/></svg>
+      小结
+    </button>
 
     <div class="rail-sep" aria-hidden="true"></div>
     <p class="rail-h">按分类看</p>
@@ -1004,6 +1050,29 @@ body.dt-dragging .dtodo{cursor:grabbing}
       <h2>今天要处理</h2>
       <span class="sec-hint" id="todayHint"></span>
       <span class="sec-hint"><b>按住每行最左边的六个点上下拖</b>，排出先做哪个</span>
+    </div>
+
+    <div class="top-add" id="topAdd">
+      <div class="qa-row">
+        <input id="qaInput" type="text" placeholder="写一句，或按住麦克风口述" autocomplete="off" maxlength="200">
+        <button id="btnVoice" class="micbtn" title="语音输入" aria-label="语音输入">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>
+          </svg>
+        </button>
+      </div>
+      <div class="qa-row2">
+        <div class="catpick" id="catPick"></div>
+        <button id="btnAdd" class="btn primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          添加
+        </button>
+      </div>
+      <p class="qa-tip" id="qaTip">按关键词自动分到「教学 / 科研 / 行政 / 家庭生活 / 自我提升」，分错了点标签改一下。</p>
+      <button type="button" class="bulkopen" id="btnBulk">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+        批量录入（一次贴一串）
+      </button>
     </div>
 
     <div id="todayBlock" class="block">
@@ -1206,48 +1275,43 @@ body.dt-dragging .dtodo{cursor:grabbing}
     <div class="gantt-note" id="ganttNote"></div>
   </section>
 
+  <!-- ============ 模块 7：每日小结（复盘） ============ -->
+  <section class="sec pane" id="secReview">
+    <div class="sec-head">
+      <h2>每日小结</h2>
+      <span class="sec-hint">今晚给自己写几句，边写边自动存</span>
+    </div>
+    <div class="mini-sum rv-sum">
+      <div><b id="dsTodo">0</b><span>待办</span></div>
+      <div><b id="dsDone">0</b><span>完成</span></div>
+      <div><b id="dsMin">0</b><span>专注分钟</span></div>
+    </div>
+    <div class="rv-box">
+      <div class="rv-head">
+        <b id="rvDate">今天</b>
+        <button type="button" id="rvPrev" class="rv-nav">← 看昨天</button>
+        <button type="button" id="rvBack" class="rv-nav hidden">回到今天</button>
+        <span class="rv-sub" id="rvSaved"></span>
+      </div>
+      <textarea id="rvText" placeholder="今晚给自己写几句：今天做成了什么、什么没做成、明天想先干哪件……" rows="8"></textarea>
+    </div>
+  </section>
+
   </main>
 
   <!-- ============ 右栏：添加 ============ -->
   <aside class="dock" id="dock">
     <div class="dock-grip" id="dockGrip" aria-hidden="true"></div>
-    <div class="dock-card" id="cardAdd">
-      <h3><i></i>添加待办<span>自动分类</span></h3>
-      <div class="qa-row">
-        <input id="qaInput" type="text" placeholder="写一句，或按住麦克风口述" autocomplete="off" maxlength="200">
-        <button id="btnVoice" class="micbtn" title="语音输入" aria-label="语音输入">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>
-          </svg>
-        </button>
-      </div>
-      <div class="qa-row2">
-        <div class="catpick" id="catPick"></div>
-        <button id="btnAdd" class="btn primary">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          添加
-        </button>
-      </div>
-      <p class="qa-tip" id="qaTip">按关键词自动分到「教学 / 科研 / 行政 / 家庭生活 / 自我提升」，分错了点标签改一下。</p>
-      <button type="button" class="bulkopen" id="btnBulk">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
-        批量录入（一次贴一串）
-      </button>
-    </div>
-
     <div class="dock-card" id="cardTodo">
       <h3><i></i>今日待办<span id="dtodoCnt"></span></h3>
       <div class="dtodo-list" id="dtodoList"></div>
       <p class="dock-hint">做完的那条<b>按住右边拖进时间轴</b>，松手就记成一段时间，任务同时标记完成。</p>
     </div>
 
-    <div class="dock-card" id="cardToday">
-      <h3><i></i>今日小结</h3>
-      <div class="mini-sum">
-        <div><b id="dsTodo">0</b><span>待办</span></div>
-        <div><b id="dsDone">0</b><span>完成</span></div>
-        <div><b id="dsMin">0</b><span>专注分钟</span></div>
-      </div>
+    <div class="dock-card" id="cardBig">
+      <h3><i class="big-dot"></i>今天的大事<button type="button" class="big-clear hidden" id="bigClear">换掉</button></h3>
+      <div class="big-body" id="bigBody"></div>
+      <p class="dock-hint">把「今天要处理」里最要紧的那件<b>按住拖到这里</b>。今天就盯住它，别被小活带跑。</p>
     </div>
   </aside>
 
@@ -1267,6 +1331,12 @@ body.dt-dragging .dtodo{cursor:grabbing}
     <div class="tb-main">
       <div class="tb-name" id="tbName">—</div>
       <div class="tb-time">已计时 <b id="tbTime">00:00</b> · 本次结束后累计到任务用时</div>
+    </div>
+
+    <div class="dock-card" id="cardBig">
+      <h3><i class="big-dot"></i>今天的大事<button type="button" class="big-clear hidden" id="bigClear">换掉</button></h3>
+      <div class="big-body" id="bigBody"></div>
+      <p class="dock-hint">把「今天要处理」里最要紧的那件<b>按住拖到这里</b>。今天就盯住它，别被小活带跑。</p>
     </div>
     <div class="tb-acts">
       <button id="btnStop" class="btn stop">
@@ -1883,9 +1953,6 @@ function renderToday(){
   if(tmin > 0) hint.push('今天已专注 ' + fmtMin(tmin));
   el('todayHint').textContent = hint.join(' · ');
 
-  el('dsTodo').textContent = b.todos.length;
-  el('dsDone').textContent = b.doneToday.length;
-  el('dsMin').textContent = tmin;
 }
 
 /* 右栏「今日待办」：可以按住直接拖进时间轴 */
@@ -3874,6 +3941,126 @@ function renderTimerBar(){
     bar.classList.add('hidden');
   }
 }
+/* ================= 6.5 每日小结 + 今天的大事 ================= */
+var K_REVIEW = 'wb_lifehub_review';
+var K_BIGDAY = 'wb_lifehub_bigday';
+var RVDAY = null;   /* 小结里当前在看的日期 */
+function reviewMap(){
+  var m = readLSJSON(K_REVIEW, {});
+  return (m && typeof m === 'object') ? m : {};
+}
+function renderReview(){
+  var t = el('rvText');
+  if(!t) return;
+  var today = todayKey();
+  if(!RVDAY) RVDAY = today;
+  var m = reviewMap();
+  var isToday = RVDAY === today;
+  el('rvDate').textContent = isToday ? ('今天 · ' + RVDAY) : RVDAY;
+  var back = el('rvBack'); if(back) back.classList.toggle('hidden', isToday);
+  var prev = el('rvPrev'); if(prev) prev.classList.toggle('hidden', !isToday);
+  if(t.getAttribute('data-day') !== RVDAY){
+    t.value = m[RVDAY] || '';
+    t.setAttribute('data-day', RVDAY);
+  }
+  /* 统计数字：沿用原右栏「今日小结」的口径 */
+  var b = bucketToday();
+  el('dsTodo').textContent = b.todos.length;
+  el('dsDone').textContent = b.doneToday.length;
+  el('dsMin').textContent = minutesOfSessions(sessionsOfDay(today));
+}
+
+/* 今天的大事：从待办里挑一件拖进来，待办本身不动。只记今天的，过期自动显示空白引导。 */
+function bigDayData(){
+  var bd = readLSJSON(K_BIGDAY, null);
+  return (bd && bd.date === todayKey()) ? bd : null;
+}
+function renderBigDay(){
+  var host = el('bigBody'); if(!host) return;
+  var clr = el('bigClear');
+  var bd = bigDayData();
+  if(!bd){
+    host.innerHTML = '<div class="big-empty">还没定今天的大事。<br>把「今天要处理」里最要紧的那件<b>按住拖到这里</b>。</div>';
+    if(clr) clr.classList.add('hidden');
+    return;
+  }
+  var tk = findTask(bd.recordId);
+  var done = tk && isDone(tk);
+  var cat = (tk && tk['分类']) || bd.cat || '';
+  host.innerHTML = '<div class="big-item' + (done ? ' done' : '') + '">'
+    + '<i style="background:' + (CAT_COLOR[cat] || '#B7C6D2') + '"></i>'
+    + '<div><div class="big-name">' + esc(bd.title) + '</div>'
+    + '<div class="big-tag">' + esc(cat) + (done ? ' · 已完成' : ' · 进行中') + '</div></div></div>';
+  if(clr) clr.classList.remove('hidden');
+}
+function setBigDay(tk){
+  var bd = { date: todayKey(), recordId: String(tk.record_id), title: taskTitle(tk), cat: tk['分类'] || '' };
+  writeLS(K_BIGDAY, JSON.stringify(bd));
+  renderBigDay();
+  toast('今天的大事定为「' + taskTitle(tk) + '」');
+}
+
+/* ---------- 从「今天要处理」拖到右栏大事卡 ---------- */
+var BG = { drag: null };
+function bgDown(e){
+  if(e.button != null && e.button !== 0) return;
+  var row = e.target.closest ? e.target.closest('.task') : null;
+  if(!row || row.classList.contains('done')) return;
+  /* 把手是排序、标题是改名、这些按钮各干各的——按到它们不算拖大事 */
+  if(e.target.closest('.ordgrip, .chk, .tbtn, .chip, .tk-title, .tk-edit, button')) return;
+  /* 手机上右栏是抽屉盖住了，拖不到大事卡 */
+  if(!window.matchMedia('(min-width:1024px)').matches) return;
+  BG.drag = { row: row, id: row.getAttribute('data-id'), pid: e.pointerId,
+    x0: e.clientX, y0: e.clientY, moved: false, ghost: null, hit: false };
+  try{ row.setPointerCapture(e.pointerId); }catch(err){}
+}
+function bgMove(e){
+  var d = BG.drag;
+  if(!d || e.pointerId !== d.pid) return;
+  if(!d.moved && (Math.abs(e.clientX - d.x0) > 8 || Math.abs(e.clientY - d.y0) > 8)){
+    d.moved = true;
+    document.body.classList.add('bg-dragging');
+    d.row.classList.add('bg-src');
+    var f = document.createElement('div');
+    f.className = 'bg-float';
+    var nm = d.row.querySelector('.tk-title');
+    f.textContent = nm ? nm.textContent.trim() : '';
+    document.body.appendChild(f);
+    d.ghost = f;
+  }
+  if(!d.moved) return;
+  d.ghost.style.left = e.clientX + 'px';
+  d.ghost.style.top = e.clientY + 'px';
+  var cb = el('cardBig');
+  if(cb){
+    var r = cb.getBoundingClientRect();
+    d.hit = e.clientX >= r.left - 8 && e.clientX <= r.right + 8
+      && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8;
+    cb.classList.toggle('over', d.hit);
+  }
+}
+function bgDone(){
+  var d = BG.drag;
+  document.body.classList.remove('bg-dragging');
+  var cb = el('cardBig'); if(cb) cb.classList.remove('over');
+  if(d && d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  if(d && d.row) d.row.classList.remove('bg-src');
+  BG.drag = null;
+  return d;
+}
+function bgUp(e){
+  var d = bgDone();
+  if(!d || e.pointerId !== d.pid) return;
+  if(!d.moved) return;
+  if(!d.hit){ toast('要松在「今天的大事」那张卡上才算'); return; }
+  var tk = findTask(d.id);
+  if(tk) setBigDay(tk);
+}
+function bgCancel(e){
+  var d = BG.drag;
+  if(d && e.pointerId === d.pid) bgDone();
+}
+
 function renderAll(){
   commitEditing();
   renderHeaderDate();
@@ -3891,6 +4078,12 @@ function renderAll(){
   renderMonth();
   renderGantt();
   renderTimerBar();
+  renderReview();
+  renderBigDay();
+  /* 兜底：刚打开页面时（没经过 switchPane）也让「今日待办」只在时间轴页出现 */
+  var ap = document.querySelector('.pane.active');
+  var ctb = el('cardTodo');
+  if(ctb) ctb.classList.toggle('hidden', !ap || ap.id !== 'secTimeline');
 }
 
 /* ================= 7. 交互层（事件 → 改数据 → refreshAll） ================= */
@@ -4601,6 +4794,9 @@ function switchPane(id, noScroll){
     panes[j].classList.toggle('active', panes[j].id === id);
   }
   writeLS(K_PANE, id);
+  /* 右栏「今日待办」只在时间轴页保留（要拖进时间轴）；其他页让位给「今天的大事」 */
+  var ct = el('cardTodo');
+  if(ct) ct.classList.toggle('hidden', id !== 'secTimeline');
   if(id === 'secTimeline'){
     TL.scrolledFor = null;
     renderTimeline();
@@ -4662,6 +4858,37 @@ function bindEvents(){
 
   /* 右栏今日待办：点勾完成 / 按住拖进时间轴 */
   el('dtodoList').addEventListener('click', dtClick);
+
+  /* 从「今天要处理」按住拖到右栏「今天的大事」——按到把手/标题/按钮不算拖。
+     down 委托在列表上（行是动态重建的）；move/up 挂 document——pointer capture 后事件
+     会冒泡经过它，而且行被删掉重建时 up 也不会丢 */
+  el('todayList').addEventListener('pointerdown', bgDown);
+  document.addEventListener('pointermove', bgMove);
+  document.addEventListener('pointerup', bgUp);
+  document.addEventListener('pointercancel', bgCancel);
+
+  /* 每日小结：输入即存（localStorage），昨天/回今天切换 */
+  el('rvText').addEventListener('input', function(){
+    var m = reviewMap();
+    m[RVDAY] = el('rvText').value;
+    writeLS(K_REVIEW, JSON.stringify(m));
+    el('rvSaved').textContent = '已自动存 ' + new Date().toTimeString().slice(0, 5);
+  });
+  el('rvPrev').addEventListener('click', function(){
+    RVDAY = shiftDay(RVDAY || todayKey(), -1);
+    renderReview();
+  });
+  el('rvBack').addEventListener('click', function(){
+    RVDAY = todayKey();
+    renderReview();
+  });
+
+  /* 「换掉」清空今天的大事，重新拖 */
+  el('bigClear').addEventListener('click', function(){
+    delLS(K_BIGDAY);
+    renderBigDay();
+    toast('大事换掉了，重新拖一件进来');
+  });
   el('dtodoList').addEventListener('pointerdown', dtDown);
   el('dtodoList').addEventListener('pointermove', dtMove);
   el('dtodoList').addEventListener('pointerup', dtUp);
