@@ -762,11 +762,11 @@ body.dt-dragging .dtodo{cursor:grabbing}
 .tl-ghost.dt-land{border-color:#86AEDB;background:rgba(230,241,251,.96);color:#3F6E9C}
 
 /* 右栏：今日小结 */
-/* ---------- 「今天要处理」顶部的添加卡（从右栏挪过来，中间更顺手） ---------- */
+/* ---------- 「今日清单」顶部的添加卡（从右栏挪过来，中间更顺手） ---------- */
 .top-add{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:16px;box-shadow:var(--shadow)}
 .top-add .qa-row{margin-top:0}
 
-/* ---------- 每日小结（复盘） ---------- */
+/* ---------- 今日手记（复盘） ---------- */
 .rv-sum{margin-bottom:14px}
 .rv-box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
 .rv-head{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
@@ -800,8 +800,13 @@ body.dt-dragging .dtodo{cursor:grabbing}
 #rvText:focus{border-color:#CFE0EC;box-shadow:0 0 0 3px rgba(92,147,199,.12)}
 @media (max-width:1023px){#rvText{font-size:16px}}
 
-/* ---------- 今天的大事（右栏常驻） ---------- */
+/* ---------- 今日主线（右栏常驻） ---------- */
 #cardBig .big-dot{background:#E5AE78 !important}
+#cardBigNext .big-dot{background:#7FA8DC !important}
+/* 英文小标签：灰色、字小、字距拉开（比整栏写英文耐看） */
+.en-tag{font-size:10px;font-weight:400;color:var(--ink3);letter-spacing:2.5px;margin-left:9px;
+  font-style:normal;text-transform:uppercase}
+h2 .en-tag{margin-left:10px}
 .big-clear{border:0;background:transparent;color:var(--ink2);font-size:12px;cursor:pointer;
   padding:2px 7px;border-radius:6px;margin-left:auto;font-family:inherit}
 .big-clear:hover{background:#FBF1E3;color:#B0722F}
@@ -1029,7 +1034,7 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
   <nav class="rail" id="segnav">
     <button class="active" data-target="secToday">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
-      今天要处理
+      今日清单
     </button>
     <button data-target="secTimeline">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg>
@@ -1049,7 +1054,7 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
     </button>
     <button data-target="secReview">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M6.5 17H20"/><path d="M9 7h7M9 11h5"/></svg>
-      小结
+      今日手记
     </button>
 
     <div class="rail-sep" aria-hidden="true"></div>
@@ -1065,10 +1070,10 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
 
   <main class="stage">
 
-  <!-- ============ 模块 1：今天要处理 ============ -->
+  <!-- ============ 模块 1：今日清单 ============ -->
   <section class="sec pane active" id="secToday">
     <div class="sec-head">
-      <h2>今天要处理</h2>
+      <h2>今日清单<em class="en-tag">Today</em></h2>
       <span class="sec-hint" id="todayHint"></span>
       <span class="sec-hint"><b>按住每行最左边的六个点上下拖</b>，排出先做哪个</span>
     </div>
@@ -1283,10 +1288,10 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
     <div class="gantt-note" id="ganttNote"></div>
   </section>
 
-  <!-- ============ 模块 7：每日小结（复盘） ============ -->
+  <!-- ============ 模块 7：今日手记（复盘） ============ -->
   <section class="sec pane" id="secReview">
     <div class="sec-head">
-      <h2>每日小结</h2>
+      <h2>今日手记<em class="en-tag">Daily Notes</em></h2>
       <span class="sec-hint">今晚给自己写几句，边写边自动存</span>
     </div>
     <div class="mini-sum rv-sum">
@@ -1318,9 +1323,15 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
     </div>
 
     <div class="dock-card" id="cardBig">
-      <h3><i class="big-dot"></i>今天的大事<button type="button" class="big-clear hidden" id="bigClear">换掉</button></h3>
+      <h3><i class="big-dot"></i>今日主线<em class="en-tag">The One Thing</em><button type="button" class="big-clear hidden" id="bigClear">换掉</button></h3>
       <div class="big-body" id="bigBody"></div>
-      <p class="dock-hint">把「今天要处理」里最要紧的那件<b>按住拖到这里</b>。今天就盯住它，别被小活带跑。</p>
+      <p class="dock-hint">把「今日清单」里最要紧的那件<b>按住拖到这里</b>。今天就盯住它，别被小活带跑。</p>
+    </div>
+
+    <div class="dock-card" id="cardBigNext">
+      <h3><i class="big-dot"></i>明日主线<em class="en-tag">Up Next</em><button type="button" class="big-clear hidden" id="bigNextClear">换掉</button></h3>
+      <div class="big-body" id="bigNextBody"></div>
+      <p class="dock-hint">睡前把明天最要紧的那件<b>按住拖到这里</b>，明早它自动变成今日主线。</p>
     </div>
   </aside>
 
@@ -1340,12 +1351,6 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
     <div class="tb-main">
       <div class="tb-name" id="tbName">—</div>
       <div class="tb-time">已计时 <b id="tbTime">00:00</b> · 本次结束后累计到任务用时</div>
-    </div>
-
-    <div class="dock-card" id="cardBig">
-      <h3><i class="big-dot"></i>今天的大事<button type="button" class="big-clear hidden" id="bigClear">换掉</button></h3>
-      <div class="big-body" id="bigBody"></div>
-      <p class="dock-hint">把「今天要处理」里最要紧的那件<b>按住拖到这里</b>。今天就盯住它，别被小活带跑。</p>
     </div>
     <div class="tb-acts">
       <button id="btnStop" class="btn stop">
@@ -1430,7 +1435,7 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
     <h4>说明</h4>
     <div class="dnote">
       · 左边是功能页签，中间看内容，<b>右边加待办</b>。要补记已经做过的，直接去「时间轴」：<b>点一下空白处记一件小事，按住往下拖出一段</b>，比在别处绕一圈快。<br>
-      · 「今天要处理」置顶显示今天该做的事，<b>昨天没做完的会自动排到今天</b>，不催也不标红。<b>「全部任务」里每条标出什么时候该做</b>——日子还没到标「12-31 截止」，到了就标「今天」。<br>
+      · 「今日清单」置顶显示今天该做的事，<b>昨天没做完的会自动排到今天</b>，不催也不标红。<b>每条标出什么时候该做</b>——日子还没到标「12-31 截止」，到了就标「今天」。<br>
       · 计时：点「开始」开始计时，点「结束计时」把这一段的时长累加到任务上；<b>结束不等于完成</b>，下次可以接着计时。<br>
       · 勾选圆圈才算完成，会自动记录完成日期。<br>
       · 断网或连接异常时自动切到本机缓存模式，恢复后以云端数据为准。
@@ -1732,7 +1737,7 @@ function migrateOverdue(){
 /* ================= 5. 计算层（纯计算，不碰 DOM） ================= */
 function isDone(tk){ return (tk['状态'] || '待办') === '已完成'; }
 function taskTitle(tk){ return tk['任务内容'] || '(未命名任务)'; }
-/* 「什么时候该做」：日子还没到就标出截止日；到了或过了标「今天」（在「今天要处理」里就都是今天，不重复标） */
+/* 「什么时候该做」：日子还没到就标出截止日；到了或过了标「今天」（在「今日清单」里就都是今天，不重复标） */
 function planTagOf(tk, today, withToday){
   var pk = dateKey(tk['计划日期']);
   if(!pk) return '';
@@ -1923,7 +1928,7 @@ function taskRowHTML(tk, showDate){
   /* 删除按钮每个列表都给：在「全部任务」里删要跳一次页，太绕 */
   acts += '<button class="tbtn del" data-act="del" title="删除这条">'+SVG_TRASH+'</button>';
 
-  /* 未完成的行都能拖排序（「今天要处理」「全部任务」共用；已完成的不给） */
+  /* 未完成的行都能拖排序（「今日清单」「全部任务」共用；已完成的不给） */
   var grip = !done
     ? '<button type="button" class="ordgrip" data-act="ord" tabindex="-1" aria-label="拖动排序"'
       + ' title="按住这六个点往上/往下拖，把它放到你想先做的位置">'
@@ -3960,7 +3965,7 @@ function renderTimerBar(){
     bar.classList.add('hidden');
   }
 }
-/* ================= 6.5 每日小结 + 今天的大事 ================= */
+/* ================= 6.5 今日手记 + 今日主线 ================= */
 var K_REVIEW = 'wb_lifehub_review';
 var K_BIGDAY = 'wb_lifehub_bigday';
 var RVDAY = null;   /* 小结里当前在看的日期 */
@@ -4013,17 +4018,18 @@ function renderReview(){
   el('dsMin').textContent = minutesOfSessions(sessionsOfDay(today));
 }
 
-/* 今天的大事：从待办里挑一件拖进来，待办本身不动。只记今天的，过期自动显示空白引导。 */
+/* 今日主线：从待办里挑一件拖进来，待办本身不动。只记今天的，过期自动显示空白引导。 */
 function bigDayData(){
   var bd = readLSJSON(K_BIGDAY, null);
   return (bd && bd.date === todayKey()) ? bd : null;
 }
 function renderBigDay(){
   var host = el('bigBody'); if(!host) return;
+  migrateBigNext();
   var clr = el('bigClear');
   var bd = bigDayData();
   if(!bd){
-    host.innerHTML = '<div class="big-empty">还没定今天的大事。<br>把「今天要处理」里最要紧的那件<b>按住拖到这里</b>。</div>';
+    host.innerHTML = '<div class="big-empty">还没定今日主线。<br>把「今日清单」里最要紧的那件<b>按住拖到这里</b>。</div>';
     if(clr) clr.classList.add('hidden');
     return;
   }
@@ -4040,10 +4046,47 @@ function setBigDay(tk){
   var bd = { date: todayKey(), recordId: String(tk.record_id), title: taskTitle(tk), cat: tk['分类'] || '' };
   writeLS(K_BIGDAY, JSON.stringify(bd));
   renderBigDay();
-  toast('今天的大事定为「' + taskTitle(tk) + '」');
+  toast('今日主线定为「' + taskTitle(tk) + '」');
 }
 
-/* ---------- 从「今天要处理」拖到右栏大事卡 ---------- */
+/* ---------- 明日主线：睡前定明天的，第二天自动变成今日主线 ---------- */
+var K_BIGNEXT = 'wb_lifehub_bignext';
+/* 昨天定的明日主线到期了 → 变成今日主线；过期的清掉 */
+function migrateBigNext(){
+  var today = todayKey();
+  var bd = readLSJSON(K_BIGDAY, null);
+  var bn = readLSJSON(K_BIGNEXT, null);
+  if(bn && bn.date === today && (!bd || bd.date !== today)){
+    writeLS(K_BIGDAY, JSON.stringify(bn));
+    delLS(K_BIGNEXT);
+    bn = null;
+  }
+  if(bn && bn.date !== today && bn.date !== shiftDay(today, 1)){ delLS(K_BIGNEXT); }
+}
+function renderBigNext(){
+  var host = el('bigNextBody'); if(!host) return;
+  var clr = el('bigNextClear');
+  var tomorrow = shiftDay(todayKey(), 1);
+  var bn = readLSJSON(K_BIGNEXT, null);
+  if(!bn || bn.date !== tomorrow){
+    host.innerHTML = '<div class="big-empty">还没定明天的主线。<br>睡前把明天最要紧的那件<b>按住拖到这里</b>，明早它自动变成今日主线。</div>';
+    if(clr) clr.classList.add('hidden');
+    return;
+  }
+  host.innerHTML = '<div class="big-item">'
+    + '<i style="background:' + (CAT_COLOR[bn.cat] || '#B7C6D2') + '"></i>'
+    + '<div><div class="big-name">' + esc(bn.title) + '</div>'
+    + '<div class="big-tag">' + esc(bn.cat) + ' · 明早到期</div></div></div>';
+  if(clr) clr.classList.remove('hidden');
+}
+function setBigNext(tk){
+  var bn = { date: shiftDay(todayKey(), 1), recordId: String(tk.record_id), title: taskTitle(tk), cat: tk['分类'] || '' };
+  writeLS(K_BIGNEXT, JSON.stringify(bn));
+  renderBigNext();
+  toast('明日主线定为「' + taskTitle(tk) + '」，明早自动变成今日主线');
+}
+
+/* ---------- 从「今日清单」拖到右栏大事卡 ---------- */
 var BG = { drag: null };
 function bgDown(e){
   if(e.button != null && e.button !== 0) return;
@@ -4074,18 +4117,22 @@ function bgMove(e){
   if(!d.moved) return;
   d.ghost.style.left = e.clientX + 'px';
   d.ghost.style.top = e.clientY + 'px';
-  var cb = el('cardBig');
-  if(cb){
+  d.hit = null;
+  [['cardBig', 'today'], ['cardBigNext', 'next']].forEach(function(pair){
+    var cb = el(pair[0]);
+    if(!cb) return;
     var r = cb.getBoundingClientRect();
-    d.hit = e.clientX >= r.left - 8 && e.clientX <= r.right + 8
+    var h = e.clientX >= r.left - 8 && e.clientX <= r.right + 8
       && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8;
-    cb.classList.toggle('over', d.hit);
-  }
+    cb.classList.toggle('over', h);
+    if(h) d.hit = pair[1];
+  });
 }
 function bgDone(){
   var d = BG.drag;
   document.body.classList.remove('bg-dragging');
   var cb = el('cardBig'); if(cb) cb.classList.remove('over');
+  var cn = el('cardBigNext'); if(cn) cn.classList.remove('over');
   if(d && d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
   if(d && d.row) d.row.classList.remove('bg-src');
   BG.drag = null;
@@ -4095,9 +4142,10 @@ function bgUp(e){
   var d = bgDone();
   if(!d || e.pointerId !== d.pid) return;
   if(!d.moved) return;
-  if(!d.hit){ toast('要松在「今天的大事」那张卡上才算'); return; }
+  if(!d.hit){ toast('要松在「今日主线」或「明日主线」那张卡上才算'); return; }
   var tk = findTask(d.id);
-  if(tk) setBigDay(tk);
+  if(!tk) return;
+  if(d.hit === 'next') setBigNext(tk); else setBigDay(tk);
 }
 function bgCancel(e){
   var d = BG.drag;
@@ -4122,6 +4170,7 @@ function renderAll(){
   renderTimerBar();
   renderReview();
   renderBigDay();
+  renderBigNext();
   /* 兜底：刚打开页面时（没经过 switchPane）也让「今日待办」只在时间轴页出现 */
   var ap = document.querySelector('.pane.active');
   var ctb = el('cardTodo');
@@ -4836,7 +4885,7 @@ function switchPane(id, noScroll){
     panes[j].classList.toggle('active', panes[j].id === id);
   }
   writeLS(K_PANE, id);
-  /* 右栏「今日待办」只在时间轴页保留（要拖进时间轴）；其他页让位给「今天的大事」 */
+  /* 右栏「今日待办」只在时间轴页保留（要拖进时间轴）；其他页让位给「今日主线」 */
   var ct = el('cardTodo');
   if(ct) ct.classList.toggle('hidden', id !== 'secTimeline');
   if(id === 'secTimeline'){
@@ -4903,7 +4952,7 @@ function bindEvents(){
   /* 右栏今日待办：点勾完成 / 按住拖进时间轴 */
   el('dtodoList').addEventListener('click', dtClick);
 
-  /* 从「今天要处理」按住拖到右栏「今天的大事」——按到把手/标题/按钮不算拖。
+  /* 从「今日清单」按住拖到右栏「今日主线」——按到把手/标题/按钮不算拖。
      down 委托在列表上（行是动态重建的）；move/up 挂 document——pointer capture 后事件
      会冒泡经过它，而且行被删掉重建时 up 也不会丢 */
   el('todayList').addEventListener('pointerdown', bgDown);
@@ -4911,7 +4960,7 @@ function bindEvents(){
   document.addEventListener('pointerup', bgUp);
   document.addEventListener('pointercancel', bgCancel);
 
-  /* 每日小结：输入即存（localStorage），昨天/回今天切换 */
+  /* 今日手记：输入即存（localStorage），昨天/回今天切换 */
   el('rvText').addEventListener('input', function(){
     var m = reviewMap();
     m[RVDAY] = el('rvText').value;
@@ -4944,11 +4993,16 @@ function bindEvents(){
     }
   });
 
-  /* 「换掉」清空今天的大事，重新拖 */
+  /* 「换掉」清空今日主线，重新拖 */
   el('bigClear').addEventListener('click', function(){
     delLS(K_BIGDAY);
     renderBigDay();
-    toast('大事换掉了，重新拖一件进来');
+    toast('主线换掉了，重新拖一件进来');
+  });
+  el('bigNextClear').addEventListener('click', function(){
+    delLS(K_BIGNEXT);
+    renderBigNext();
+    toast('明日主线换掉了，重新拖');
   });
   el('dtodoList').addEventListener('pointerdown', dtDown);
   el('dtodoList').addEventListener('pointermove', dtMove);
