@@ -281,6 +281,16 @@ button.tag-do:hover{background:#E4F1FA;border-color:#C6E0F2;color:#3B6893}
 .daynav button{width:28px;height:28px;border:0;background:transparent;color:var(--ink2);cursor:pointer;font-size:14px;line-height:1}
 .daynav button:hover{background:#F4F9FC;color:var(--primary)}
 .daynav span{font-size:12px;color:var(--ink2);padding:0 6px;white-space:nowrap}
+/* 中间的日期是可点的选择器入口 */
+.daynav .daypick{width:auto;padding:0 8px;display:inline-flex;align-items:center;gap:4px}
+.daypick-tri{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid var(--ink3);flex:0 0 auto}
+/* 日期选择弹出层（挂在 tl-bar 下） */
+.tl-bar{position:relative}
+.daypop{position:absolute;top:calc(100% + 6px);left:0;z-index:60;display:flex;align-items:center;gap:8px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;
+  box-shadow:0 10px 28px rgba(46,59,71,.14)}
+.daypop.hidden{display:none}
 .gantt-note{font-size:12px;color:var(--ink3);margin-top:8px}
 /* ---- 统计：时间构成饼图 ---- */
 .stat-note{font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.6}
@@ -1138,9 +1148,13 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
     <div class="tl-bar">
       <span class="daynav">
         <button id="dayPrev" title="前一天">&lsaquo;</button>
-        <span id="dayLabel">今天</span>
+        <button id="dayLabel" class="daypick" title="点一下选任意一天"><span id="dayLabelTxt">今天</span><i class="daypick-tri"></i></button>
         <button id="dayNext" title="后一天">&rsaquo;</button>
       </span>
+      <div id="dayPop" class="daypop hidden" role="dialog" aria-label="选日期">
+        <input type="date" id="dayPickInput" class="rv-pick" aria-label="选日期">
+        <button type="button" id="dayPopToday" class="rv-nav">回到今天</button>
+      </div>
       <button id="tlToday" class="fb">回到今天</button>
     </div>
 
@@ -3693,7 +3707,7 @@ function addDayTask(){
 
 function renderTimeline(){
   var k = state.timelineDay, t = todayKey();
-  el('dayLabel').textContent = (k === t) ? '今天' : (k === shiftDay(t, -1) ? '昨天' : k.slice(5));
+  el('dayLabelTxt').textContent = (k === t) ? '今天' : (k === shiftDay(t, -1) ? '昨天' : k.slice(5));
   renderDayTasks();
   renderDayTaskCats();
   renderStructure();
@@ -5137,6 +5151,45 @@ function bindEvents(){
   });
 
 
+  /* 点中间的日期 → 弹出日历选任意一天（原来只能一天一天翻） */
+  el('dayLabel').addEventListener('click', function(){
+    var pop = el('dayPop');
+    var show = pop.classList.contains('hidden');
+    pop.classList.toggle('hidden', !show);
+    if(show){
+      var inp = el('dayPickInput');
+      inp.value = state.timelineDay;
+      setTimeout(function(){
+        try{ if(inp.showPicker) inp.showPicker(); else inp.focus(); }catch(e){ inp.focus(); }
+      }, 30);
+    }
+  });
+  el('dayPickInput').addEventListener('change', function(){
+    if(!this.value) return;
+    /* 不能超过今天 */
+    var v = this.value > todayKey() ? todayKey() : this.value;
+    state.timelineDay = v;
+    TL.scrolledFor = null;
+    el('dayPop').classList.add('hidden');
+    renderTimeline();
+  });
+  el('dayPopToday').addEventListener('click', function(){
+    el('dayPop').classList.add('hidden');
+    el('tlToday').click();
+  });
+  /* 点别处 / Esc 收起日期选择 */
+  document.addEventListener('click', function(e){
+    var pop = el('dayPop');
+    if(!pop || pop.classList.contains('hidden')) return;
+    if(e.target.closest('#dayPop') || e.target.closest('#dayLabel')) return;
+    pop.classList.add('hidden');
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      var pop = el('dayPop');
+      if(pop && !pop.classList.contains('hidden')) pop.classList.add('hidden');
+    }
+  });
   el('dayPrev').addEventListener('click', function(){
     state.timelineDay = shiftDay(state.timelineDay, -1);
     TL.scrolledFor = null;
