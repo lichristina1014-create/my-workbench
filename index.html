@@ -805,6 +805,18 @@ body.dt-dragging .dtodo{cursor:grabbing}
 .rv-empty{grid-column:1/-1;border:1px dashed #E4ECF1;border-radius:12px;background:#FCFEFE;
   color:var(--ink3);font-size:12.5px;padding:14px;text-align:center}
 .rv-box.hidden{display:none}
+
+/* 备忘 */
+.note-add{display:flex;gap:10px;margin-bottom:16px;align-items:flex-start}
+.note-add textarea{flex:1;resize:vertical}
+.note-add .btn{flex:0 0 auto;margin-top:2px}
+.note-card{position:relative;cursor:pointer}
+.note-del{position:absolute;top:9px;right:9px;width:28px;height:28px;border:0;background:transparent;
+  color:var(--ink3);cursor:pointer;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  opacity:.75;transition:.14s;z-index:2}
+.note-del svg{width:15px;height:15px}
+.note-del:hover{background:#FBEAE8;color:#D96A5F;opacity:1}
+.note-card .rv-preview{padding-right:32px}
 #rvText{width:100%;min-height:220px;resize:vertical;border:1px solid var(--line);border-radius:10px;
   padding:12px;font-family:inherit;font-size:15px;line-height:1.7;color:var(--ink);outline:none;background:#FDFEFE}
 #rvText:focus{border-color:#CFE0EC;box-shadow:0 0 0 3px rgba(92,147,199,.12)}
@@ -1066,6 +1078,10 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M6.5 17H20"/><path d="M9 7h7M9 11h5"/></svg>
       今日手记
     </button>
+    <button data-target="secNote">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15.5 3v5.5H21"/><path d="M8 12h8M8 16h5"/></svg>
+      备忘
+    </button>
 
     <div class="rail-sep" aria-hidden="true"></div>
     <p class="rail-h">按分类看</p>
@@ -1322,6 +1338,27 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
         <span class="rv-sub" id="rvSaved"></span>
       </div>
       <textarea id="rvText" placeholder="今晚给自己写几句：今天做成了什么、什么没做成、明天想先干哪件……" rows="8"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ 模块 8：备忘（随手记，可删） ============ -->
+  <section class="sec pane" id="secNote">
+    <div class="sec-head">
+      <h2>备忘<em class="en-tag">Notes</em></h2>
+      <span class="sec-hint">随手记点什么，写完自动存，不要了随时删</span>
+    </div>
+    <div class="note-add">
+      <textarea id="noteInput" placeholder="随手记点什么……（回车保存，Shift+回车换行）" rows="2"></textarea>
+      <button type="button" id="noteAdd" class="btn primary">记一笔</button>
+    </div>
+    <div class="rv-shelf note-shelf" id="noteShelf"></div>
+    <div class="rv-box hidden" id="noteBox">
+      <div class="rv-head">
+        <b id="noteDate"></b>
+        <button type="button" id="noteClose" class="rv-nav">收起</button>
+        <span class="rv-sub" id="noteSaved"></span>
+      </div>
+      <textarea id="noteText" placeholder="改这条备忘……" rows="8"></textarea>
     </div>
   </section>
 
@@ -4035,6 +4072,53 @@ function renderReview(){
   el('dsMin').textContent = minutesOfSessions(sessionsOfDay(today));
 }
 
+/* ================= 备忘：随手记，卡片可删 ================= */
+var K_NOTES = 'wb_lifehub_notes';
+var NOTES = [];
+var NOTE_OPEN = null;
+function notesLoad(){ var x = readLSJSON(K_NOTES, []); NOTES = Array.isArray(x) ? x : []; }
+function notesSave(){ writeLS(K_NOTES, JSON.stringify(NOTES)); }
+function fmtNoteTime(iso){
+  var dk = dateKey(iso), today = todayKey();
+  var d = new Date(iso), hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  if(dk === today) return '今天 ' + hm;
+  if(dk === shiftDay(today, -1)) return '昨天 ' + hm;
+  return dk.slice(5) + ' ' + hm;
+}
+function renderNotes(){
+  var shelf = el('noteShelf'); if(!shelf) return;
+  var list = NOTES.slice().sort(function(a,b){ return b.time.localeCompare(a.time); });
+  shelf.innerHTML = list.length ? list.map(function(nn){
+    return '<div class="rv-card note-card' + (nn.id === NOTE_OPEN ? ' on' : '') + '" data-id="' + nn.id + '">'
+      + '<button type="button" class="note-del" data-del="' + nn.id + '" title="删掉这条">' + SVG_TRASH + '</button>'
+      + '<span class="rv-preview">' + esc((nn.text || '').replace(/\n{2,}/g, '\n')) + '</span>'
+      + '<span class="rv-words">' + fmtNoteTime(nn.time) + '</span>'
+      + '</div>';
+  }).join('') : '<div class="rv-empty">还没记过备忘。在上方写一条，随手记下来。</div>';
+
+  var cur = null;
+  for(var i = 0; i < NOTES.length; i++){ if(NOTES[i].id === NOTE_OPEN) cur = NOTES[i]; }
+  el('noteBox').classList.toggle('hidden', !cur);
+  if(cur){
+    el('noteDate').textContent = fmtNoteTime(cur.time);
+    var t = el('noteText');
+    if(t.getAttribute('data-id') !== cur.id){
+      t.value = cur.text;
+      t.setAttribute('data-id', cur.id);
+    }
+  }
+}
+function addNote(){
+  var inp = el('noteInput'), t = inp.value.trim();
+  if(!t) return;
+  var nn = { id: 'n' + Date.now(), text: t, time: new Date().toISOString() };
+  NOTES.unshift(nn);
+  inp.value = '';
+  notesSave();
+  NOTE_OPEN = nn.id;
+  renderNotes();
+}
+
 /* 今日主线：从待办里挑一件拖进来，待办本身不动。只记今天的，过期自动显示空白引导。 */
 function bigDayData(){
   var bd = readLSJSON(K_BIGDAY, null);
@@ -4186,6 +4270,7 @@ function renderAll(){
   renderGantt();
   renderTimerBar();
   renderReview();
+  renderNotes();
   renderBigDay();
   renderBigNext();
   /* 兜底：刚打开页面时（没经过 switchPane）也让「今日待办」只在时间轴页出现 */
@@ -4911,6 +4996,7 @@ function switchPane(id, noScroll){
   }
   /* 切到小结页就刷新展示板（别设备同步过来的内容也能立刻看到） */
   if(id === 'secReview') renderReview();
+  if(id === 'secNote') renderNotes();
   if(id === 'secWeek'){ renderWeek(); weekScrollTop(); }
   if(id === 'secMonth'){ renderMonth(); }
   /* 甘特图的 viewBox 宽度按容器现量，隐藏时量不到，切过来时补画一次 */
@@ -5020,6 +5106,47 @@ function bindEvents(){
     delLS(K_BIGNEXT);
     renderBigNext();
     toast('明日主线换掉了，重新拖');
+  });
+
+  /* 备忘：新增 / 点卡展开 / 垃圾桶删除 / 编辑自动存 */
+  el('noteAdd').addEventListener('click', addNote);
+  el('noteInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); addNote(); }
+  });
+  el('noteShelf').addEventListener('click', function(e){
+    var del = e.target.closest ? e.target.closest('[data-del]') : null;
+    if(del){
+      e.stopPropagation();
+      var did = del.getAttribute('data-del');
+      askConfirm('删掉这条备忘？', function(){
+        NOTES = NOTES.filter(function(nn){ return nn.id !== did; });
+        if(NOTE_OPEN === did) NOTE_OPEN = null;
+        notesSave(); renderNotes();
+        toast('删掉了');
+      });
+      return;
+    }
+    var card = e.target.closest ? e.target.closest('.note-card') : null;
+    if(card){
+      var cid = card.getAttribute('data-id');
+      NOTE_OPEN = (NOTE_OPEN === cid) ? null : cid;
+      renderNotes();
+      if(NOTE_OPEN){ try{ el('noteText').focus(); }catch(err){} }
+    }
+  });
+  el('noteClose').addEventListener('click', function(){ NOTE_OPEN = null; renderNotes(); });
+  el('noteText').addEventListener('input', function(){
+    var id = this.getAttribute('data-id');
+    for(var i = 0; i < NOTES.length; i++){
+      if(NOTES[i].id === id){
+        NOTES[i].text = this.value;
+        notesSave();
+        var prev = el('noteShelf').querySelector('.note-card[data-id="' + id + '"] .rv-preview');
+        if(prev) prev.textContent = this.value.replace(/\n{2,}/g, '\n');
+        el('noteSaved').textContent = '已自动存';
+        break;
+      }
+    }
   });
   el('dtodoList').addEventListener('pointerdown', dtDown);
   el('dtodoList').addEventListener('pointermove', dtMove);
@@ -5268,6 +5395,7 @@ function init(){
   if(state.draftCat === '') state.draftCat = readLS(K_CAT) || '';
   loadDraft();
   loadOrder();
+  notesLoad();
 
   if(!db){
     state.offline = true;
