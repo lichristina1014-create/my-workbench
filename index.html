@@ -3707,7 +3707,10 @@ function addDayTask(){
 
 function renderTimeline(){
   var k = state.timelineDay, t = todayKey();
-  el('dayLabelTxt').textContent = (k === t) ? '今天' : (k === shiftDay(t, -1) ? '昨天' : k.slice(5));
+  el('dayLabelTxt').textContent = (k === t) ? '今天'
+    : (k === shiftDay(t, -1) ? '昨天'
+    : (k === shiftDay(t, 1) ? '明天'
+    : (k === shiftDay(t, 2) ? '后天' : k.slice(5))));
   renderDayTasks();
   renderDayTaskCats();
   renderStructure();
@@ -5166,9 +5169,8 @@ function bindEvents(){
   });
   el('dayPickInput').addEventListener('change', function(){
     if(!this.value) return;
-    /* 不能超过今天 */
-    var v = this.value > todayKey() ? todayKey() : this.value;
-    state.timelineDay = v;
+    /* 能翻到未来布置事件（2026-12-10 用户：想把事件排到未来某天） */
+    state.timelineDay = this.value;
     TL.scrolledFor = null;
     el('dayPop').classList.add('hidden');
     renderTimeline();
@@ -5196,7 +5198,7 @@ function bindEvents(){
     renderTimeline();
   });
   el('dayNext').addEventListener('click', function(){
-    if(state.timelineDay >= todayKey()) return;
+    /* 能往后翻到未来（2026-12-10 用户：想把事件排到未来某天） */
     state.timelineDay = shiftDay(state.timelineDay, 1);
     TL.scrolledFor = null;
     renderTimeline();
