@@ -4147,7 +4147,7 @@ function renderNotes(){
           return '<i class="' + ((nn.color||'white')===c[0]?'on':'') + '" style="background:' + c[1] + '" data-color="' + c[0] + '" data-nc="' + nn.id + '"></i>';
         }).join('') + '</div>'
       + '</div>';
-  }).join('') : '<div class="rv-empty">还没有备忘。点右下角 ➕ 新建一张，随手记下来。</div>';
+  }).join('');
   if(NOTE_EDIT){
     var ta = wall.querySelector('.note-edit[data-eid="' + NOTE_EDIT + '"]');
     if(ta){ ta.focus(); try{ ta.selectionStart = ta.selectionEnd = ta.value.length; }catch(e){} }
