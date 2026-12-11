@@ -806,17 +806,50 @@ body.dt-dragging .dtodo{cursor:grabbing}
   color:var(--ink3);font-size:12.5px;padding:14px;text-align:center}
 .rv-box.hidden{display:none}
 
-/* 备忘 */
-.note-add{display:flex;gap:10px;margin-bottom:16px;align-items:flex-start}
-.note-add textarea{flex:1;resize:vertical}
-.note-add .btn{flex:0 0 auto;margin-top:2px}
-.note-card{position:relative;cursor:pointer}
-.note-del{position:absolute;top:9px;right:9px;width:28px;height:28px;border:0;background:transparent;
-  color:var(--ink3);cursor:pointer;border-radius:7px;display:flex;align-items:center;justify-content:center;
-  opacity:.75;transition:.14s;z-index:2}
+/* 备忘：便利贴墙（竖长圆角便签，半透明） */
+.note-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:14px;align-items:start}
+.note-card2{
+  position:relative;border-radius:14px;padding:14px 12px 10px;min-height:200px;
+  background:var(--nc,rgba(255,255,255,.62));
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 2px 12px rgba(46,59,71,.09);
+  display:flex;flex-direction:column;gap:8px;cursor:default;user-select:none;
+  transition:box-shadow .15s,transform .15s;
+}
+.note-card2.c-blue{--nc:rgba(127,168,220,.30)}
+.note-card2.c-green{--nc:rgba(127,196,164,.30)}
+.note-card2.c-yellow{--nc:rgba(229,199,120,.34)}
+.note-card2.c-pink{--nc:rgba(230,150,150,.30)}
+.note-card2.c-purple{--nc:rgba(167,155,224,.32)}
+.note-card2.sel{box-shadow:0 0 0 2px rgba(92,147,199,.55),0 6px 18px rgba(46,59,71,.14)}
+.note-card2.dragging{opacity:.35;box-shadow:0 10px 26px rgba(46,59,71,.2);z-index:5}
+.note-card2 .note-del{opacity:0;transition:.14s}
+.note-card2:hover .note-del{opacity:.75}
+.note-card2 .note-del:hover{opacity:1;background:#FBEAE8;color:#D96A5F}
+.note-body{flex:1;font-size:13.5px;line-height:1.55;color:var(--ink);white-space:pre-wrap;
+  word-break:break-word;min-height:86px;padding-right:24px}
+.note-foot{font-size:11px;color:var(--ink3);margin-top:auto}
+.note-edit{flex:1;width:100%;border:0;background:transparent;resize:none;outline:none;
+  font:inherit;font-size:13.5px;line-height:1.55;color:var(--ink);min-height:86px;padding-right:24px;user-select:text}
+/* 选中卡片时底部显示颜色点 */
+.note-colors{display:none;gap:9px;justify-content:center;padding-top:2px}
+.note-card2.sel .note-colors{display:flex}
+.note-colors i{width:17px;height:17px;border-radius:50%;cursor:pointer;flex:0 0 auto;
+  border:1.5px solid rgba(255,255,255,.8);box-shadow:0 1px 4px rgba(46,59,71,.22)}
+.note-colors i.on{outline:2px solid var(--ink);outline-offset:1px}
+/* 悬浮 ➕ */
+.note-fab{position:fixed;right:26px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;
+  background:rgba(92,147,199,.88);color:#fff;font-size:32px;line-height:1;font-weight:300;cursor:pointer;
+  box-shadow:0 8px 22px rgba(92,147,199,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:60;display:flex;align-items:center;justify-content:center;
+  transition:transform .15s,box-shadow .15s}
+.note-fab:hover{transform:scale(1.09);box-shadow:0 10px 28px rgba(92,147,199,.55)}
+.note-fab:active{transform:scale(.96)}
+/* 原来的输入框/编辑区样式删掉（不再用） */
+.note-del{position:absolute;top:9px;right:9px;width:26px;height:26px;border:0;background:transparent;
+  color:var(--ink3);cursor:pointer;border-radius:7px;display:flex;align-items:center;justify-content:center;z-index:2}
 .note-del svg{width:15px;height:15px}
-.note-del:hover{background:#FBEAE8;color:#D96A5F;opacity:1}
-.note-card .rv-preview{padding-right:32px}
 #rvText{width:100%;min-height:220px;resize:vertical;border:1px solid var(--line);border-radius:10px;
   padding:12px;font-family:inherit;font-size:15px;line-height:1.7;color:var(--ink);outline:none;background:#FDFEFE}
 #rvText:focus{border-color:#CFE0EC;box-shadow:0 0 0 3px rgba(92,147,199,.12)}
@@ -1345,21 +1378,10 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
   <section class="sec pane" id="secNote">
     <div class="sec-head">
       <h2>备忘<em class="en-tag">Notes</em></h2>
-      <span class="sec-hint">随手记点什么，写完自动存，不要了随时删</span>
+      <span class="sec-hint">双击卡片编辑 · 点卡片换颜色 · 按住拖动调位置</span>
     </div>
-    <div class="note-add">
-      <textarea id="noteInput" placeholder="随手记点什么……（回车保存，Shift+回车换行）" rows="2"></textarea>
-      <button type="button" id="noteAdd" class="btn primary">记一笔</button>
-    </div>
-    <div class="rv-shelf note-shelf" id="noteShelf"></div>
-    <div class="rv-box hidden" id="noteBox">
-      <div class="rv-head">
-        <b id="noteDate"></b>
-        <button type="button" id="noteClose" class="rv-nav">收起</button>
-        <span class="rv-sub" id="noteSaved"></span>
-      </div>
-      <textarea id="noteText" placeholder="改这条备忘……" rows="8"></textarea>
-    </div>
+    <div class="note-wall" id="noteWall"></div>
+    <button type="button" class="note-fab" id="noteFab" title="新建一张备忘" aria-label="新建备忘">+</button>
   </section>
 
   </main>
@@ -4072,11 +4094,26 @@ function renderReview(){
   el('dsMin').textContent = minutesOfSessions(sessionsOfDay(today));
 }
 
-/* ================= 备忘：随手记，卡片可删 ================= */
+/* ================= 备忘：便利贴墙（双击编辑/点选换色/拖动排序） ================= */
 var K_NOTES = 'wb_lifehub_notes';
 var NOTES = [];
-var NOTE_OPEN = null;
-function notesLoad(){ var x = readLSJSON(K_NOTES, []); NOTES = Array.isArray(x) ? x : []; }
+var NOTE_EDIT = null;   /* 正在编辑的卡片 id */
+var NOTE_SEL = null;    /* 选中的卡片 id（显示颜色点） */
+var NOTE_DRAG = null;
+var NOTE_SELTIMER = null;
+var NOTE_DRAGGED = 0;   /* 拖动排序的时刻戳：抑制拖动后 400ms 内的 click 误选中 */
+var NOTE_COLORS = [
+  ['white','#F2F5F7'], ['blue','#7FA8DC'], ['green','#7FC4A4'],
+  ['yellow','#E5C878'], ['pink','#E18B84'], ['purple','#A79BE0'],
+];
+function notesLoad(){
+  var x = readLSJSON(K_NOTES, []);
+  NOTES = Array.isArray(x) ? x : [];
+  NOTES.forEach(function(nn, i){
+    if(nn.color === undefined) nn.color = 'white';
+    if(nn.order === undefined) nn.order = i;
+  });
+}
 function notesSave(){ writeLS(K_NOTES, JSON.stringify(NOTES)); }
 function fmtNoteTime(iso){
   var dk = dateKey(iso), today = todayKey();
@@ -4085,37 +4122,46 @@ function fmtNoteTime(iso){
   if(dk === shiftDay(today, -1)) return '昨天 ' + hm;
   return dk.slice(5) + ' ' + hm;
 }
+function nextNoteOrder(){ var m = 0; NOTES.forEach(function(nn){ if((nn.order||0) >= m) m = (nn.order||0)+1; }); return m; }
 function renderNotes(){
-  var shelf = el('noteShelf'); if(!shelf) return;
-  var list = NOTES.slice().sort(function(a,b){ return b.time.localeCompare(a.time); });
-  shelf.innerHTML = list.length ? list.map(function(nn){
-    return '<div class="rv-card note-card' + (nn.id === NOTE_OPEN ? ' on' : '') + '" data-id="' + nn.id + '">'
+  var wall = el('noteWall'); if(!wall) return;
+  var list = NOTES.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  wall.innerHTML = list.length ? list.map(function(nn){
+    var editing = nn.id === NOTE_EDIT;
+    return '<div class="note-card2 c-' + (nn.color||'white') + (nn.id===NOTE_SEL?' sel':'') + (editing?' editing':'') + '" data-id="' + nn.id + '">'
       + '<button type="button" class="note-del" data-del="' + nn.id + '" title="删掉这条">' + SVG_TRASH + '</button>'
-      + '<span class="rv-preview">' + esc((nn.text || '').replace(/\n{2,}/g, '\n')) + '</span>'
-      + '<span class="rv-words">' + fmtNoteTime(nn.time) + '</span>'
+      + (editing
+          ? '<textarea class="note-edit" data-eid="' + nn.id + '" rows="3">' + esc(nn.text||'') + '</textarea>'
+          : '<div class="note-body" data-bid="' + nn.id + '">' + esc(nn.text||'') + '</div>')
+      + '<div class="note-foot">' + fmtNoteTime(nn.time) + '</div>'
+      + '<div class="note-colors">' + NOTE_COLORS.map(function(c){
+          return '<i class="' + ((nn.color||'white')===c[0]?'on':'') + '" style="background:' + c[1] + '" data-color="' + c[0] + '" data-nc="' + nn.id + '"></i>';
+        }).join('') + '</div>'
       + '</div>';
-  }).join('') : '<div class="rv-empty">还没记过备忘。在上方写一条，随手记下来。</div>';
-
-  var cur = null;
-  for(var i = 0; i < NOTES.length; i++){ if(NOTES[i].id === NOTE_OPEN) cur = NOTES[i]; }
-  el('noteBox').classList.toggle('hidden', !cur);
-  if(cur){
-    el('noteDate').textContent = fmtNoteTime(cur.time);
-    var t = el('noteText');
-    if(t.getAttribute('data-id') !== cur.id){
-      t.value = cur.text;
-      t.setAttribute('data-id', cur.id);
-    }
+  }).join('') : '<div class="rv-empty">还没有备忘。点右下角 ➕ 新建一张，随手记下来。</div>';
+  if(NOTE_EDIT){
+    var ta = wall.querySelector('.note-edit[data-eid="' + NOTE_EDIT + '"]');
+    if(ta){ ta.focus(); try{ ta.selectionStart = ta.selectionEnd = ta.value.length; }catch(e){} }
   }
 }
 function addNote(){
-  var inp = el('noteInput'), t = inp.value.trim();
-  if(!t) return;
-  var nn = { id: 'n' + Date.now(), text: t, time: new Date().toISOString() };
-  NOTES.unshift(nn);
-  inp.value = '';
+  var nn = { id: 'n' + Date.now(), text: '', color: 'white', time: new Date().toISOString(), order: nextNoteOrder() };
+  NOTES.push(nn);
   notesSave();
-  NOTE_OPEN = nn.id;
+  NOTE_EDIT = nn.id;
+  NOTE_SEL = null;
+  renderNotes();
+}
+function noteReorder(dragId, beforeId){
+  var list = NOTES.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  var from = -1; for(var i=0;i<list.length;i++) if(list[i].id===dragId) from=i;
+  if(from<0) return;
+  var item = list.splice(from,1)[0];
+  var idx = list.length;
+  if(beforeId){ for(var j=0;j<list.length;j++) if(list[j].id===beforeId){ idx=j; break; } }
+  list.splice(idx, 0, item);
+  list.forEach(function(nn, k){ nn.order = k; });
+  notesSave();
   renderNotes();
 }
 
@@ -5108,45 +5154,112 @@ function bindEvents(){
     toast('明日主线换掉了，重新拖');
   });
 
-  /* 备忘：新增 / 点卡展开 / 垃圾桶删除 / 编辑自动存 */
-  el('noteAdd').addEventListener('click', addNote);
-  el('noteInput').addEventListener('keydown', function(e){
-    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); addNote(); }
+  /* 备忘：➕ 新建 / 双击编辑 / 单击选中换色 / 拖动排序 / 垃圾桶删除 / 点外保存 */
+  el('noteFab').addEventListener('click', function(e){ e.stopPropagation(); addNote(); });
+  var noteWall = el('noteWall');
+
+  /* 双击 → 行内编辑 */
+  noteWall.addEventListener('dblclick', function(e){
+    clearTimeout(NOTE_SELTIMER);
+    var body = e.target.closest ? e.target.closest('.note-body') : null;
+    if(body){
+      NOTE_EDIT = body.getAttribute('data-bid');
+      NOTE_SEL = null;
+      renderNotes();
+    }
   });
-  el('noteShelf').addEventListener('click', function(e){
-    var del = e.target.closest ? e.target.closest('[data-del]') : null;
+  /* 单击（延迟区分双击）→ 选中显示颜色点；颜色点 → 改颜色；垃圾桶 → 删除 */
+  noteWall.addEventListener('click', function(e){
+    if(NOTE_DRAGGED && Date.now() - NOTE_DRAGGED < 400){ NOTE_DRAGGED = 0; return; }
+    var dot = e.target.closest ? e.target.closest('.note-colors i') : null;
+    if(dot){
+      e.stopPropagation();
+      var nid = dot.getAttribute('data-nc'), col = dot.getAttribute('data-color');
+      for(var i=0;i<NOTES.length;i++) if(NOTES[i].id===nid){ NOTES[i].color=col; notesSave(); break; }
+      renderNotes();
+      return;
+    }
+    var del = e.target.closest ? e.target.closest('.note-del') : null;
     if(del){
       e.stopPropagation();
       var did = del.getAttribute('data-del');
       askConfirm('删掉这条备忘？', function(){
         NOTES = NOTES.filter(function(nn){ return nn.id !== did; });
-        if(NOTE_OPEN === did) NOTE_OPEN = null;
+        if(NOTE_EDIT === did) NOTE_EDIT = null;
+        if(NOTE_SEL === did) NOTE_SEL = null;
         notesSave(); renderNotes();
         toast('删掉了');
       });
       return;
     }
-    var card = e.target.closest ? e.target.closest('.note-card') : null;
-    if(card){
+    /* 编辑中的卡片里点，不切换选中 */
+    if(e.target.closest && e.target.closest('.note-edit')) return;
+    var card = e.target.closest ? e.target.closest('.note-card2') : null;
+    clearTimeout(NOTE_SELTIMER);
+    NOTE_SELTIMER = setTimeout(function(){
+      if(!card){ NOTE_SEL = null; renderNotes(); return; }
       var cid = card.getAttribute('data-id');
-      NOTE_OPEN = (NOTE_OPEN === cid) ? null : cid;
+      NOTE_SEL = (NOTE_SEL === cid) ? null : cid;
       renderNotes();
-      if(NOTE_OPEN){ try{ el('noteText').focus(); }catch(err){} }
+    }, 230);
+  });
+  /* 编辑：input 实时存；blur/点外退出编辑 */
+  noteWall.addEventListener('input', function(e){
+    var ta = e.target.closest ? e.target.closest('.note-edit') : null;
+    if(!ta) return;
+    var id = ta.getAttribute('data-eid');
+    for(var i=0;i<NOTES.length;i++) if(NOTES[i].id===id){ NOTES[i].text = ta.value; notesSave(); break; }
+  });
+  noteWall.addEventListener('blur', function(e){
+    var ta = e.target.closest ? e.target.closest('.note-edit') : null;
+    if(!ta) return;
+    NOTE_EDIT = null;
+    renderNotes();
+  }, true);
+  /* 点卡片之外 → 退出编辑并保存 */
+  document.addEventListener('click', function(e){
+    if(NOTE_EDIT && !(e.target.closest && e.target.closest('.note-card2[data-id="' + NOTE_EDIT + '"]'))){
+      NOTE_EDIT = null;
+      renderNotes();
     }
   });
-  el('noteClose').addEventListener('click', function(){ NOTE_OPEN = null; renderNotes(); });
-  el('noteText').addEventListener('input', function(){
-    var id = this.getAttribute('data-id');
-    for(var i = 0; i < NOTES.length; i++){
-      if(NOTES[i].id === id){
-        NOTES[i].text = this.value;
-        notesSave();
-        var prev = el('noteShelf').querySelector('.note-card[data-id="' + id + '"] .rv-preview');
-        if(prev) prev.textContent = this.value.replace(/\n{2,}/g, '\n');
-        el('noteSaved').textContent = '已自动存';
-        break;
-      }
+  /* 拖动排序：按住拖动换位 */
+  noteWall.addEventListener('pointerdown', function(e){
+    if(e.target.closest('.note-del') || e.target.closest('.note-colors') || e.target.closest('.note-edit')) return;
+    var card = e.target.closest ? e.target.closest('.note-card2') : null;
+    if(!card) return;
+    NOTE_DRAG = { id: card.getAttribute('data-id'), el: card, sx: e.clientX, sy: e.clientY, dragging: false, pid: e.pointerId };
+  });
+  noteWall.addEventListener('pointermove', function(e){
+    var d = NOTE_DRAG; if(!d || e.pointerId !== d.pid) return;
+    if(!d.dragging && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 9){
+      d.dragging = true;
+      d.el.classList.add('dragging');
+      try{ d.el.setPointerCapture(e.pointerId); }catch(err){}
     }
+    if(d.dragging){
+      d.el.style.transform = 'translate(' + (e.clientX - d.sx) + 'px,' + (e.clientY - d.sy) + 'px)';
+      d.el.style.zIndex = 8;
+    }
+  });
+  noteWall.addEventListener('pointerup', function(e){
+    var d = NOTE_DRAG; if(!d || e.pointerId !== d.pid) return;
+    if(d.dragging){
+      /* 计算落点：找该插入到哪张卡之前 */
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#noteWall .note-card2'));
+      var beforeId = null;
+      for(var i=0;i<cards.length;i++){
+        if(cards[i] === d.el) continue;
+        var r = cards[i].getBoundingClientRect();
+        var cx = r.left + r.width/2, cy = r.top + r.height/2;
+        if(e.clientY < cy - 4 || (Math.abs(e.clientY - cy) < r.height/2 && e.clientX < cx)){ beforeId = cards[i].getAttribute('data-id'); break; }
+      }
+      d.el.classList.remove('dragging');
+      d.el.style.transform = '';
+      NOTE_DRAGGED = Date.now();
+      noteReorder(d.id, beforeId);
+    }
+    NOTE_DRAG = null;
   });
   el('dtodoList').addEventListener('pointerdown', dtDown);
   el('dtodoList').addEventListener('pointermove', dtMove);
