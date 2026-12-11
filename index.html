@@ -838,14 +838,21 @@ body.dt-dragging .dtodo{cursor:grabbing}
 .note-colors i{width:17px;height:17px;border-radius:50%;cursor:pointer;flex:0 0 auto;
   border:1.5px solid rgba(255,255,255,.8);box-shadow:0 1px 4px rgba(46,59,71,.22)}
 .note-colors i.on{outline:2px solid var(--ink);outline-offset:1px}
-/* 悬浮 ➕ */
-.note-fab{position:fixed;right:26px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;
-  background:rgba(92,147,199,.88);color:#fff;font-size:32px;line-height:1;font-weight:300;cursor:pointer;
-  box-shadow:0 8px 22px rgba(92,147,199,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  z-index:60;display:flex;align-items:center;justify-content:center;
-  transition:transform .15s,box-shadow .15s}
-.note-fab:hover{transform:scale(1.09);box-shadow:0 10px 28px rgba(92,147,199,.55)}
-.note-fab:active{transform:scale(.96)}
+/* 新建 ➕：放在「备忘」标题和卡片之间的空白处，淡蓝通透 */
+.note-toolbar{display:flex;justify-content:center;padding:30px 0 34px}
+.note-fab{
+  width:46px;height:46px;border-radius:50%;
+  border:1.5px solid rgba(92,147,199,.32);
+  background:rgba(127,168,220,.13);
+  color:#7FA8DC;font-size:30px;line-height:1;font-weight:300;cursor:pointer;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 2px 12px rgba(92,147,199,.14);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .16s,box-shadow .16s,background .16s,border-color .16s;
+}
+.note-fab:hover{background:rgba(127,168,220,.24);border-color:rgba(92,147,199,.5);
+  transform:scale(1.07);box-shadow:0 6px 18px rgba(92,147,199,.22)}
+.note-fab:active{transform:scale(.95)}
 /* 原来的输入框/编辑区样式删掉（不再用） */
 .note-del{position:absolute;top:9px;right:9px;width:26px;height:26px;border:0;background:transparent;
   color:var(--ink3);cursor:pointer;border-radius:7px;display:flex;align-items:center;justify-content:center;z-index:2}
@@ -1380,8 +1387,10 @@ body.bg-dragging{user-select:none;-webkit-user-select:none}
       <h2>备忘<em class="en-tag">Notes</em></h2>
       <span class="sec-hint">双击卡片编辑 · 点卡片换颜色 · 按住拖动调位置</span>
     </div>
+    <div class="note-toolbar">
+      <button type="button" class="note-fab" id="noteFab" title="新建一张备忘" aria-label="新建备忘">+</button>
+    </div>
     <div class="note-wall" id="noteWall"></div>
-    <button type="button" class="note-fab" id="noteFab" title="新建一张备忘" aria-label="新建备忘">+</button>
   </section>
 
   </main>
